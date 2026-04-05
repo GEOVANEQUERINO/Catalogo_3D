@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo Digital - Impressão3DBrasil</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Ícones Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .card { background: white; border-radius: 20px; transition: all 0.3s ease; border: 1px solid #e5e7eb; height: 100%; display: flex; flex-direction: column; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+        .btn-whatsapp { background: linear-gradient(135deg, #25D366 0%, #128C7E 100%); color: white; }
+        .social-link { transition: all 0.2s; border-radius: 12px; border: 1px solid #e5e7eb; background: white; padding: 12px 20px; }
+        .social-link:hover { transform: scale(1.05); background-color: #f9fafb; border-color: #3b82f6; }
+        #editor-panel.hidden { display: none; }
+        .loading-spinner { border: 4px solid #f3f3f3; border-top: 4px solid #3b82f6; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="pb-20">
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+    
+    <!-- Botão de Administração (Protegido por senha) -->
+    <button onclick="authAdmin()" class="fixed bottom-6 right-6 z-50 bg-gray-900 text-white p-4 rounded-full shadow-2xl hover:bg-blue-600 transition-all active:scale-95">
+        <i data-lucide="lock" id="icon-lock"></i>
+    </button>
+
+    <!-- Cabeçalho -->
+    <header class="text-center mb-12">
+        <div class="flex flex-col items-center justify-center gap-6 mb-8">
+            <div class="w-32 h-32 md:w-40 md:h-40 bg-black rounded-3xl shadow-2xl overflow-hidden border-4 border-white flex items-center justify-center">
+                <!-- Logo: Usando um placeholder genérico caso o link não seja fornecido -->
+                <img src="https://cdn-icons-png.flaticon.com/512/9623/9623547.png" alt="Logo Impressão3DBrasil" class="w-full h-full object-contain p-2">
+            </div>
+            <div>
+                <h1 class="text-4xl md:text-5xl font-black text-gray-900 tracking-tight">Impressão3DBrasil</h1>
+                <p class="text-blue-600 font-bold text-sm uppercase tracking-[0.2em] mt-2">Tecnologia Maker & Design</p>
+            </div>
+        </div>
+
+        <!-- Links Sociais -->
+        <div class="flex flex-wrap justify-center gap-3 md:gap-4 mb-12">
+            <a href="https://wa.me/5500000000000" target="_blank" class="social-link flex items-center gap-2">
+                <i data-lucide="message-circle" class="w-5 h-5 text-green-500"></i>
+                <span class="text-sm font-bold text-gray-700">WhatsApp</span>
+            </a>
+            <a href="#" target="_blank" class="social-link flex items-center gap-2">
+                <i data-lucide="instagram" class="w-5 h-5 text-pink-500"></i>
+                <span class="text-sm font-bold text-gray-700">Instagram</span>
+            </a>
+            <a href="#" target="_blank" class="social-link flex items-center gap-2">
+                <i data-lucide="facebook" class="w-5 h-5 text-blue-600"></i>
+                <span class="text-sm font-bold text-gray-700">Facebook</span>
+            </a>
+            <a href="#" target="_blank" class="social-link flex items-center gap-2">
+                <i data-lucide="shopping-bag" class="w-5 h-5 text-orange-500"></i>
+                <span class="text-sm font-bold text-gray-700">Shopee</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Painel Administrativo -->
+    <div id="editor-panel" class="hidden mb-12 bg-white p-6 md:p-8 rounded-3xl border-4 border-blue-100 shadow-xl">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold flex items-center gap-2 text-blue-600">
+                <i data-lucide="edit-3"></i> Painel do Administrador
+            </h2>
+            <button onclick="logoutAdmin()" class="text-red-500 font-bold text-sm hover:underline text-xs">Sair do Modo Editor</button>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+            <input type="text" id="new-nome" placeholder="Nome do Produto" class="w-full p-3 bg-gray-50 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="text" id="new-codigo" placeholder="Código (Ex: PRD-001)" class="w-full p-3 bg-gray-50 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="number" id="new-preco" placeholder="Valor (R$)" class="w-full p-3 bg-gray-50 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="text" id="new-prazo" placeholder="Prazo (Ex: 3 dias)" class="w-full p-3 bg-gray-50 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="text" id="new-img" placeholder="Link da Imagem" class="w-full p-3 bg-gray-50 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500 col-span-1 md:col-span-2">
+        </div>
+        <button onclick="saveToCloud()" id="btn-save" class="w-full md:w-auto px-10 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition flex items-center justify-center gap-2">
+            <i data-lucide="cloud-upload" class="w-5 h-5"></i> Publicar no Catálogo Online
+        </button>
+    </div>
+
+    <!-- Filtros -->
+    <div class="mb-12 max-w-2xl mx-auto">
+        <div class="relative group">
+            <i data-lucide="search" class="absolute left-5 top-1/2 -translate-y-1/2 w-6 h-6 text-gray-400 group-focus-within:text-blue-500 transition-colors"></i>
+            <input type="text" id="search" oninput="renderCatalog()" placeholder="O que você procura?" class="w-full pl-14 pr-6 py-5 bg-white border-none shadow-xl rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 transition-all text-lg">
+        </div>
+    </div>
+
+    <!-- Grid de Conteúdo -->
+    <div id="loading" class="flex justify-center py-20 hidden">
+        <div class="loading-spinner"></div>
+    </div>
+    <div id="grid-catalogo" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+        <!-- Injetado via JS -->
+    </div>
+
+    <footer class="mt-24 text-center pb-12 opacity-50">
+        <p class="text-gray-500 text-sm font-medium">© 2026 Impressão3DBrasil • Todos os dados salvos na nuvem.</p>
+    </footer>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    // Configurações do ambiente
+    const firebaseConfig = JSON.parse(__firebase_config);
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'impressao3d-brasil';
+
+    let catalog = [];
+    let isAdmin = false;
+
+    // Inicialização da Autenticação e Carregamento
+    async function init() {
+        try {
+            // Regra 3: Autenticação antes das queries
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+                await signInAnonymously(auth);
+            }
+            loadData();
+        } catch (e) { 
+            console.error("Erro na autenticação:", e); 
+        }
+    }
+
+    function loadData() {
+        document.getElementById('loading').classList.remove('hidden');
+        // Regra 1: Caminho estrito para dados públicos
+        const q = query(collection(db, 'artifacts', appId, 'public', 'data', 'produtos'));
+        
+        onSnapshot(q, (snapshot) => {
+            catalog = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            document.getElementById('loading').classList.add('hidden');
+            renderCatalog();
+        }, (err) => {
+            console.error("Erro ao carregar dados:", err);
+            document.getElementById('loading').innerHTML = "<p class='text-red-500'>Erro ao sincronizar com a nuvem.</p>";
+        });
+    }
+
+    // Funções Administrativas
+    window.authAdmin = function() {
+        if (isAdmin) {
+            toggleEditorUI(false);
+            return;
+        }
+        const pass = prompt("Senha de administrador:");
+        if (pass === "admin123") {
+            isAdmin = true;
+            toggleEditorUI(true);
+        } else {
+            alert("Senha incorreta!");
+        }
+    };
+
+    window.logoutAdmin = function() {
+        isAdmin = false;
+        toggleEditorUI(false);
+    };
+
+    function toggleEditorUI(show) {
+        const panel = document.getElementById('editor-panel');
+        const icon = document.getElementById('icon-lock');
+        if (show) {
+            panel.classList.remove('hidden');
+            icon.setAttribute('data-lucide', 'unlock');
+            icon.classList.add('text-blue-500');
+        } else {
+            panel.classList.add('hidden');
+            icon.setAttribute('data-lucide', 'lock');
+            icon.classList.remove('text-blue-500');
+        }
+        lucide.createIcons();
+        renderCatalog();
+    }
+
+    window.saveToCloud = async function() {
+        if (!auth.currentUser) return;
+
+        const btn = document.getElementById('btn-save');
+        const nome = document.getElementById('new-nome').value;
+        const codigo = document.getElementById('new-codigo').value;
+        const preco = parseFloat(document.getElementById('new-preco').value);
+        const prazo = document.getElementById('new-prazo').value;
+        const img = document.getElementById('new-img').value || "https://via.placeholder.com/500?text=Sem+Foto";
+
+        if (!nome || !codigo || isNaN(preco)) {
+            alert("Preencha todos os campos obrigatórios.");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "Salvando...";
+
+        try {
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'produtos'), {
+                nome, codigo, preco, prazo, img, createdAt: Date.now()
+            });
+            document.querySelectorAll('#editor-panel input').forEach(i => i.value = '');
+        } catch (e) {
+            console.error("Erro ao salvar:", e);
+            alert("Erro ao salvar produto.");
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = `<i data-lucide="cloud-upload" class="w-5 h-5"></i> Publicar no Catálogo Online`;
+            lucide.createIcons();
+        }
+    };
+
+    window.deleteFromCloud = async function(docId) {
+        if (!auth.currentUser) return;
+        if (confirm("Deseja mesmo excluir este produto?")) {
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'produtos', docId));
+            } catch (e) { alert("Erro ao excluir."); }
+        }
+    };
+
+    window.renderCatalog = function() {
+        const container = document.getElementById('grid-catalogo');
+        const search = document.getElementById('search').value.toLowerCase();
+        
+        const filtered = catalog.filter(p => 
+            p.nome.toLowerCase().includes(search) || 
+            p.codigo.toLowerCase().includes(search)
+        );
+
+        container.innerHTML = filtered.map(p => `
+            <div class="card relative group">
+                ${isAdmin ? `
+                    <div class="absolute top-3 left-3 z-30 bg-blue-600 text-white text-[10px] px-2 py-1 rounded-full font-bold shadow-lg">MODO ADMIN</div>
+                    <button onclick="deleteFromCloud('${p.id}')" class="absolute top-3 right-3 z-30 bg-red-500 text-white p-2 rounded-full shadow-lg hover:bg-red-600 transition-all">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                ` : ''}
+                
+                <div class="relative h-64 overflow-hidden rounded-t-[20px]">
+                    <img src="${p.img}" alt="${p.nome}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60"></div>
+                    <span class="absolute bottom-4 left-4 bg-white/95 backdrop-blur px-3 py-1 rounded-lg text-[10px] font-black text-gray-800 shadow-sm border border-gray-100">
+                        REF: ${p.codigo}
+                    </span>
+                </div>
+
+                <div class="p-6 flex flex-col flex-grow">
+                    <h3 class="text-xl font-extrabold text-gray-800 mb-2 leading-tight group-hover:text-blue-600 transition-colors">${p.nome}</h3>
+                    <div class="mb-6">
+                        <span class="text-3xl font-black text-blue-600">R$ ${p.preco.toFixed(2)}</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 text-sm text-gray-500 bg-gray-50 p-3 rounded-xl mb-8 border border-gray-100">
+                        <i data-lucide="clock" class="w-4 h-4 text-blue-500"></i>
+                        <span>Produção: <strong class="text-gray-700">${p.prazo}</strong></span>
+                    </div>
+
+                    <button onclick="requestQuote('${p.nome}', '${p.codigo}')" class="mt-auto btn-whatsapp w-full py-4 rounded-2xl font-black flex items-center justify-center gap-3 shadow-xl shadow-green-100 active:scale-95 transition-all">
+                        <i data-lucide="message-circle" class="w-6 h-6"></i>
+                        ORÇAR AGORA
+                    </button>
+                </div>
+            </div>
+        `).join('');
+        lucide.createIcons();
+    };
+
+    window.requestQuote = function(nome, codigo) {
+        const numero = "5500000000000"; 
+        const msg = `Olá, Impressão3DBrasil! Gostaria de um orçamento para:\n\n✨ *${nome}*\n🏷️ *REF:* ${codigo}`;
+        window.open(`https://wa.me/${numero}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    init();
+</script>
+
+</body>
+</html>
