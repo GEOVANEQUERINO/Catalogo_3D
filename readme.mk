@@ -30,4 +30,4 @@ Introduza a senha definida (Padrão: admin123).
 
 O painel de inserção de produtos e os botões de eliminação ficarão visíveis.
 
-© 2024 Impressão3DBrasil - Tecnologia Maker & Design.
+© 2026 Impressão3DBrasil - Tecnologia Maker & Design.
